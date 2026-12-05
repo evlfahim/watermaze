@@ -1,0 +1,1 @@
+- 2026-12-05 09:21 Step 1 done: Ran npm init -y, set package.json (type: module, test script "node --test", MIT license, description), created src/core, src/ui, test directories, verified node --test runs (smoke test passed then removed).
