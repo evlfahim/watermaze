@@ -40,4 +40,4 @@ Keep src/core pure and dependency-free (generateMaze, tideAt, step, isWalkable);
 - [x] 12. Add input validation in core createGame and CLI demo (cols/rows > 0, finite seconds) with clear errors
 - [x] 13. Fix demo crash on degenerate input and handle NaN/negative seconds with a clear message
 - [x] 14. Verify UI resize() canvas height vs CSS aspect and fix the conflict
-- [ ] 15. Make restart() score accounting idempotent (guard winRecorded/lastWinScore ordering)
+- [x] 15. Make restart() score accounting idempotent (guard winRecorded/lastWinScore ordering)

@@ -92,8 +92,12 @@ function draw() {
   ctx.fill();
 }
 
+let recordedState: GameState | null = null;
+
 function recordWin() {
   if (state.status !== 'won' || state.wonAt === undefined) return;
+  if (recordedState === state) return; // idempotent: one record per game instance
+  recordedState = state;
   const score = scoreFor(level, state.wonAt, state.moves);
   lastWinScore = score;
   totalScore += score;
@@ -106,10 +110,8 @@ function recordWin() {
   saveBest(best);
 }
 
-let winRecorded = false;
-
 function updateHud() {
-  if (state.status === 'won' && !winRecorded) { recordWin(); winRecorded = true; }
+  if (state.status === 'won' && recordedState !== state) recordWin();
   hudLevel.textContent = `Lv ${level}`;
   hudTime.textContent = `${state.time.toFixed(1)}s`;
   hudTide.textContent = `tide ${tideAtState(state).toFixed(2)}`;
@@ -139,9 +141,10 @@ function doMove(dir: Direction) {
 }
 
 function restart() {
-  if (winRecorded) { totalScore -= lastWinScore; winRecorded = false; }
+  if (recordedState === state) { totalScore -= lastWinScore; }
+  recordedState = null;
+  lastWinScore = 0;
   state = startLevel(level);
-  winRecorded = false;
   last = performance.now();
   resize();
 }
@@ -149,7 +152,8 @@ function restart() {
 function nextLevel() {
   level += 1;
   state = startLevel(level);
-  winRecorded = false;
+  recordedState = null;
+  lastWinScore = 0;
   last = performance.now();
   resize();
 }
