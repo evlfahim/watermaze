@@ -1,1 +1,2 @@
 - 2026-12-05 09:21 Step 1 done: Ran npm init -y, set package.json (type: module, test script "node --test", MIT license, description), created src/core, src/ui, test directories, verified node --test runs (smoke test passed then removed).
+- 2026-12-05 09:21 Step 2 done: Implemented src/core/rng.ts (mulberry32 seeded RNG + string hash) and src/core/maze.ts (recursive-backtracker maze generation with loop removal, deterministic from seed, neighbors helper). Verified determinism and neighbor logic via node import.
