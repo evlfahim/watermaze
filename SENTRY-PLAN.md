@@ -29,7 +29,7 @@ Keep src/core pure and dependency-free (generateMaze, tideAt, step, isWalkable);
 - [x] 1. Run npm init -y, create src/core, src/ui, test, and add a test script using node --test
 - [x] 2. Implement seeded RNG and maze generation in src/core/maze.ts
 - [x] 3. Implement tide model and cell reveal rules in src/core/tide.ts
-- [ ] 4. Implement player movement, collision, flood check, and win detection in src/core/game.ts
+- [x] 4. Implement player movement, collision, flood check, and win detection in src/core/game.ts
 - [ ] 5. Add unit tests for generation, tide reveal, movement, and win/loss using node --test
 - [ ] 6. Add a small CLI demo that prints a maze and current tide state
 - [ ] 7. Create index.html and a minimal canvas/DOM UI in src/ui
