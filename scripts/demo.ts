@@ -16,6 +16,7 @@ const seconds = Number(process.argv[5] ?? 0);
 
 if (!Number.isInteger(cols) || cols <= 0) fail(`cols must be a positive integer, got "${process.argv[3] ?? '12'}"`);
 if (!Number.isInteger(rows) || rows <= 0) fail(`rows must be a positive integer, got "${process.argv[4] ?? '8'}"`);
+if (cols > 1000 || rows > 1000) fail(`cols and rows must be <= 1000, got ${cols}x${rows}`);
 if (!Number.isFinite(seconds) || seconds < 0) fail(`seconds must be a finite number >= 0, got "${process.argv[5] ?? '0'}"`);
 
 const tide = { base: 0.5, amplitude: 0.45, speed: 0.6 };
@@ -27,7 +28,10 @@ try {
 }
 // Advance time in small steps so flood/win logic runs.
 const steps = Math.ceil(seconds / 0.1);
-for (let i = 0; i < steps; i++) state = tick(state, 0.1);
+for (let i = 0; i < steps; i++) {
+  if (state.status !== 'playing') break;
+  state = tick(state, 0.1);
+}
 
 const tideNow = tideAtState(state);
 const total = cols * rows;
