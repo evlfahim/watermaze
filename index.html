@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WaterMaze</title>
+<link rel="stylesheet" href="src/ui/style.css" />
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>WaterMaze</h1>
+    <p class="tagline">The tide rises. Find the dry path.</p>
+  </header>
+  <section id="hud" aria-live="polite">
+    <span id="hud-time">0.0s</span>
+    <span id="hud-tide">tide 0.00</span>
+    <span id="hud-status">playing</span>
+  </section>
+  <canvas id="board" width="640" height="480" role="img" aria-label="WaterMaze board"></canvas>
+  <div id="touch-controls" aria-label="Movement controls">
+    <button data-dir="n" aria-label="Move up">▲</button>
+    <button data-dir="w" aria-label="Move left">◀</button>
+    <button data-dir="s" aria-label="Move down">▼</button>
+    <button data-dir="e" aria-label="Move right">▶</button>
+  </div>
+  <footer>
+    <button id="btn-restart">Restart</button>
+    <span id="hint">Arrow keys / WASD / swipe</span>
+  </footer>
+</main>
+<script type="module" src="dist/bundle.js"></script>
+</body>
+</html>
