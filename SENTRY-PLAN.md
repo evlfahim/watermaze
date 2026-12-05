@@ -36,4 +36,4 @@ Keep src/core pure and dependency-free (generateMaze, tideAt, step, isWalkable);
 - [x] 8. Wire UI controls to core state with requestAnimationFrame and keyboard/touch input
 - [x] 9. Add level progression, score, best-time persistence, and reduced-motion handling
 - [x] 10. Run npm test and a local browser smoke check with a static server
-- [ ] 11. Write README with how to run locally, how to test, and how to wrap src/core as a plugin
+- [x] 11. Write README with how to run locally, how to test, and how to wrap src/core as a plugin
