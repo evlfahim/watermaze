@@ -1,36 +1,60 @@
 // WaterMaze UI: canvas renderer + input wiring. Imports pure core.
 import { createGame, tick, move, tideAtState, isWalkable, type GameState, type Direction } from '../core/game.ts';
+import { levelConfig, scoreFor, isBetterTime } from '../core/levels.ts';
 
-const COLS = 16;
-const ROWS = 12;
-const TIDE = { base: 0.5, amplitude: 0.45, speed: 0.55 };
+const STORAGE_KEY = 'watermaze.best.v1';
+
+interface BestMap { [level: number]: { bestTime: number; bestScore: number } }
+
+function loadBest(): BestMap {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+function saveBest(map: BestMap) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch { /* ignore */ }
+}
 
 const canvas = document.getElementById('board') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 const hudTime = document.getElementById('hud-time')!;
 const hudTide = document.getElementById('hud-tide')!;
 const hudStatus = document.getElementById('hud-status')!;
+const hudLevel = document.getElementById('hud-level')!;
+const hudScore = document.getElementById('hud-score')!;
+const hudBest = document.getElementById('hud-best')!;
 const btnRestart = document.getElementById('btn-restart')!;
+const btnNext = document.getElementById('btn-next') as HTMLButtonElement;
 
-let state: GameState = createGame({ cols: COLS, rows: ROWS, seed: 'watermaze', tide: TIDE });
+let level = 1;
+let best = loadBest();
+let totalScore = 0;
+let lastWinScore = 0;
+let state: GameState = startLevel(level);
 let last = performance.now();
 let rafId = 0;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function startLevel(lvl: number): GameState {
+  const cfg = levelConfig(lvl);
+  return createGame({ cols: cfg.cols, rows: cfg.rows, seed: cfg.seed, tide: cfg.tide });
+}
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
   canvas.width = Math.max(1, Math.round(rect.width * dpr));
-  canvas.height = Math.max(1, Math.round(rect.width * (ROWS / COLS) * dpr));
+  canvas.height = Math.max(1, Math.round(rect.width * (state.rows / state.cols) * dpr));
 }
 
 function draw() {
   const w = canvas.width, h = canvas.height;
-  const cw = w / COLS, ch = h / ROWS;
+  const cw = w / state.cols, ch = h / state.rows;
   const tide = tideAtState(state);
   ctx.clearRect(0, 0, w, h);
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
+  for (let y = 0; y < state.rows; y++) {
+    for (let x = 0; x < state.cols; x++) {
       const elev = state.elevations[y][x];
       const dry = isWalkable(state, x, y);
       ctx.fillStyle = dry ? '#1d3a2a' : '#0e2a44';
@@ -63,18 +87,39 @@ function draw() {
   ctx.fill();
 }
 
+function recordWin() {
+  if (state.status !== 'won' || state.wonAt === undefined) return;
+  const score = scoreFor(level, state.wonAt, state.moves);
+  lastWinScore = score;
+  totalScore += score;
+  const prev = best[level];
+  if (isBetterTime(prev?.bestTime, state.wonAt)) {
+    best[level] = { bestTime: state.wonAt, bestScore: Math.max(prev?.bestScore ?? 0, score) };
+  } else if (prev && score > prev.bestScore) {
+    best[level] = { ...prev, bestScore: score };
+  }
+  saveBest(best);
+}
+
+let winRecorded = false;
+
 function updateHud() {
+  if (state.status === 'won' && !winRecorded) { recordWin(); winRecorded = true; }
+  hudLevel.textContent = `Lv ${level}`;
   hudTime.textContent = `${state.time.toFixed(1)}s`;
   hudTide.textContent = `tide ${tideAtState(state).toFixed(2)}`;
-  hudStatus.textContent = state.status;
+  hudStatus.textContent = state.status === 'won' ? `won +${lastWinScore}` : state.status;
   hudStatus.style.color = state.status === 'won' ? '#7bf1a8' : state.status === 'lost' ? '#ff8a8a' : '#e8f1f8';
+  hudScore.textContent = `score ${totalScore}`;
+  const b = best[level];
+  hudBest.textContent = b ? `best ${b.bestTime.toFixed(1)}s` : 'best —';
+  btnNext.disabled = state.status !== 'won';
 }
 
 function frame(now: number) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;
   if (state.status === 'playing') {
-    // reduced motion: advance time at half rate, no visual pulse
     state = tick(state, reduced.matches ? dt * 0.5 : dt);
   }
   draw();
@@ -89,11 +134,21 @@ function doMove(dir: Direction) {
 }
 
 function restart() {
-  state = createGame({ cols: COLS, rows: ROWS, seed: 'watermaze', tide: TIDE });
+  if (winRecorded) { totalScore -= lastWinScore; winRecorded = false; }
+  state = startLevel(level);
+  winRecorded = false;
   last = performance.now();
+  resize();
 }
 
-// Keyboard: arrows/WASD move, R restarts. Ignore repeats for movement? No — allow repeat.
+function nextLevel() {
+  level += 1;
+  state = startLevel(level);
+  winRecorded = false;
+  last = performance.now();
+  resize();
+}
+
 const KEY_MAP: Record<string, Direction> = {
   ArrowUp: 'n', KeyW: 'n', ArrowDown: 's', KeyS: 's',
   ArrowLeft: 'w', KeyA: 'w', ArrowRight: 'e', KeyD: 'e',
@@ -102,9 +157,9 @@ window.addEventListener('keydown', (ev) => {
   const dir = KEY_MAP[ev.code];
   if (dir) { ev.preventDefault(); doMove(dir); return; }
   if (ev.code === 'KeyR') { ev.preventDefault(); restart(); }
+  if (ev.code === 'KeyN' && state.status === 'won') { ev.preventDefault(); nextLevel(); }
 });
 
-// Touch buttons: pointerdown for snappy response (works for touch + mouse).
 document.querySelectorAll<HTMLButtonElement>('#touch-controls button').forEach((b) => {
   b.addEventListener('pointerdown', (ev) => {
     ev.preventDefault();
@@ -112,7 +167,6 @@ document.querySelectorAll<HTMLButtonElement>('#touch-controls button').forEach((
   });
 });
 
-// Swipe on canvas.
 let touchStart: { x: number; y: number } | null = null;
 canvas.addEventListener('touchstart', (ev) => {
   const t = ev.changedTouches[0];
@@ -128,15 +182,11 @@ canvas.addEventListener('touchend', (ev) => {
 }, { passive: true });
 
 btnRestart.addEventListener('click', restart);
+btnNext.addEventListener('click', () => { if (state.status === 'won') nextLevel(); });
 
-// Pause the loop when tab is hidden to avoid huge dt jumps.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    cancelAnimationFrame(rafId);
-  } else {
-    last = performance.now();
-    rafId = requestAnimationFrame(frame);
-  }
+  if (document.hidden) cancelAnimationFrame(rafId);
+  else { last = performance.now(); rafId = requestAnimationFrame(frame); }
 });
 
 window.addEventListener('resize', resize);

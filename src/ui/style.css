@@ -18,3 +18,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 #btn-restart { padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #2a4a66; background: #16324a; color: inherit; cursor: pointer; }
 #hint { opacity: 0.6; font-size: 0.8rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+#hud { flex-wrap: wrap; }
+#btn-next { padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #2a4a66; background: #1f4560; color: inherit; cursor: pointer; }
+#btn-next:disabled { opacity: 0.4; cursor: default; }
+footer { flex-wrap: wrap; }
