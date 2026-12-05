@@ -1,8 +1,31 @@
 # WaterMaze
 
-A browser maze where the tide continuously rises and falls, revealing and hiding paths so the solution changes as the water moves.
+A browser maze where the tide continuously rises and falls — revealing and hiding paths so the solution changes as the water moves.
 
-## How to run locally
+![Desktop screenshot](docs/screenshots/desktop.png)
+
+![Mobile screenshot](docs/screenshots/mobile.png)
+
+## Why WaterMaze
+
+| Alternative | Limitation | WaterMaze |
+| --- | --- | --- |
+| Generic static mazes | The path is fixed; once solved, the puzzle is done | The waterline moves, so the walkable path changes continuously |
+| Maze games with water as decoration | Water is visual flavor, not a mechanic | Water is the core mechanic: cells flood and uncover based on tide level |
+| Pure puzzle solvers | No timing or risk | Flood-time pressure forces you to move and adapt |
+
+## Features
+
+- Seeded maze generation with deterministic replay
+- Continuous tide level that floods and uncovers cells
+- Hidden paths revealed only below the current waterline
+- Player movement with collision and flood-time pressure
+- Multiple levels with increasing tide speed and amplitude
+- Score, best-time tracking, and local persistence
+- Keyboard, touch, and reduced-motion support
+- Pure core logic separated from rendering for plugin reuse
+
+## Install and run
 
 ```sh
 npm install
@@ -14,7 +37,7 @@ Then open http://localhost:8080 (or the port printed by your static server).
 
 The app is a static site: `index.html` loads `dist/bundle.js` and `src/ui/style.css`.
 
-## How to test
+## Tests
 
 ```sh
 npm test           # node --test (unit tests for core)
@@ -36,7 +59,7 @@ npm run demo -- [seed] [cols] [rows] [seconds]
 - Touch buttons or swipe on canvas
 - Reduced motion: half-rate tide tick (respects `prefers-reduced-motion`)
 
-## How to wrap src/core as a plugin
+## Plugin
 
 `src/core` is pure and dependency-free (no DOM, no Node APIs). It exports:
 
