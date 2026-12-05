@@ -33,7 +33,7 @@ Keep src/core pure and dependency-free (generateMaze, tideAt, step, isWalkable);
 - [x] 5. Add unit tests for generation, tide reveal, movement, and win/loss using node --test
 - [x] 6. Add a small CLI demo that prints a maze and current tide state
 - [x] 7. Create index.html and a minimal canvas/DOM UI in src/ui
-- [ ] 8. Wire UI controls to core state with requestAnimationFrame and keyboard/touch input
+- [x] 8. Wire UI controls to core state with requestAnimationFrame and keyboard/touch input
 - [ ] 9. Add level progression, score, best-time persistence, and reduced-motion handling
 - [ ] 10. Run npm test and a local browser smoke check with a static server
 - [ ] 11. Write README with how to run locally, how to test, and how to wrap src/core as a plugin

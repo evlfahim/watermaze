@@ -14,7 +14,8 @@ const btnRestart = document.getElementById('btn-restart')!;
 
 let state: GameState = createGame({ cols: COLS, rows: ROWS, seed: 'watermaze', tide: TIDE });
 let last = performance.now();
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rafId = 0;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
@@ -32,16 +33,13 @@ function draw() {
     for (let x = 0; x < COLS; x++) {
       const elev = state.elevations[y][x];
       const dry = isWalkable(state, x, y);
-      // cell background
       ctx.fillStyle = dry ? '#1d3a2a' : '#0e2a44';
       ctx.fillRect(x * cw, y * ch, cw, ch);
-      // water tint by tide depth
       if (!dry) {
         const depth = Math.min(1, (tide - elev) / 0.5 + 0.3);
         ctx.fillStyle = `rgba(30, 90, 160, ${0.25 + depth * 0.55})`;
         ctx.fillRect(x * cw, y * ch, cw, ch);
       }
-      // walls
       const wl = state.maze.walls[y][x];
       ctx.strokeStyle = '#3a5a78';
       ctx.lineWidth = Math.max(1, cw * 0.08);
@@ -53,13 +51,11 @@ function draw() {
       ctx.stroke();
     }
   }
-  // end marker
   const e = state.maze.end;
   ctx.fillStyle = '#ffd166';
   ctx.beginPath();
   ctx.arc((e.x + 0.5) * cw, (e.y + 0.5) * ch, Math.min(cw, ch) * 0.28, 0, Math.PI * 2);
   ctx.fill();
-  // player
   const p = state.player;
   ctx.fillStyle = state.status === 'lost' ? '#ff6b6b' : '#ffffff';
   ctx.beginPath();
@@ -75,39 +71,48 @@ function updateHud() {
 }
 
 function frame(now: number) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;
-  if (state.status === 'playing' && !reduced) {
-    state = tick(state, dt);
-  } else if (state.status === 'playing' && reduced) {
-    // reduced motion: still advance time but slower visual pulse; keep logic running
-    state = tick(state, dt * 0.5);
+  if (state.status === 'playing') {
+    // reduced motion: advance time at half rate, no visual pulse
+    state = tick(state, reduced.matches ? dt * 0.5 : dt);
   }
   draw();
   updateHud();
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
 }
 
 function doMove(dir: Direction) {
   if (state.status !== 'playing') return;
-  state = move(state, dir);
+  const next = move(state, dir);
+  if (next !== state) state = next;
 }
 
+function restart() {
+  state = createGame({ cols: COLS, rows: ROWS, seed: 'watermaze', tide: TIDE });
+  last = performance.now();
+}
+
+// Keyboard: arrows/WASD move, R restarts. Ignore repeats for movement? No — allow repeat.
+const KEY_MAP: Record<string, Direction> = {
+  ArrowUp: 'n', KeyW: 'n', ArrowDown: 's', KeyS: 's',
+  ArrowLeft: 'w', KeyA: 'w', ArrowRight: 'e', KeyD: 'e',
+};
 window.addEventListener('keydown', (ev) => {
-  const map: Record<string, Direction> = {
-    ArrowUp: 'n', KeyW: 'n', ArrowDown: 's', KeyS: 's',
-    ArrowLeft: 'w', KeyA: 'w', ArrowRight: 'e', KeyD: 'e',
-  };
-  const dir = map[ev.code];
-  if (dir) { ev.preventDefault(); doMove(dir); }
-  if (ev.code === 'KeyR') restart();
+  const dir = KEY_MAP[ev.code];
+  if (dir) { ev.preventDefault(); doMove(dir); return; }
+  if (ev.code === 'KeyR') { ev.preventDefault(); restart(); }
 });
 
+// Touch buttons: pointerdown for snappy response (works for touch + mouse).
 document.querySelectorAll<HTMLButtonElement>('#touch-controls button').forEach((b) => {
-  b.addEventListener('click', () => doMove(b.dataset.dir as Direction));
+  b.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    doMove(b.dataset.dir as Direction);
+  });
 });
 
-// swipe on canvas
+// Swipe on canvas.
 let touchStart: { x: number; y: number } | null = null;
 canvas.addEventListener('touchstart', (ev) => {
   const t = ev.changedTouches[0];
@@ -122,11 +127,18 @@ canvas.addEventListener('touchend', (ev) => {
   doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : (dy > 0 ? 's' : 'n'));
 }, { passive: true });
 
-function restart() {
-  state = createGame({ cols: COLS, rows: ROWS, seed: 'watermaze', tide: TIDE });
-}
 btnRestart.addEventListener('click', restart);
+
+// Pause the loop when tab is hidden to avoid huge dt jumps.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(rafId);
+  } else {
+    last = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+});
 
 window.addEventListener('resize', resize);
 resize();
-requestAnimationFrame(frame);
+rafId = requestAnimationFrame(frame);
