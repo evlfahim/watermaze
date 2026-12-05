@@ -1,0 +1,13 @@
+{
+  "name": "watermaze",
+  "version": "1.0.0",
+  "description": "A browser maze where the tide continuously rises and falls, revealing and hiding paths.",
+  "main": "src/core/index.ts",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module"
+}

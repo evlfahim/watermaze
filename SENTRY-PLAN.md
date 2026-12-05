@@ -26,7 +26,7 @@ Plain web frontend plus TypeScript core, Node built-in test runner, no paid serv
 Keep src/core pure and dependency-free (generateMaze, tideAt, step, isWalkable); UI imports it, and the same core can be wrapped as a Node/browser plugin or Sentry-workshop extension.
 
 ## Steps
-- [ ] 1. Run npm init -y, create src/core, src/ui, test, and add a test script using node --test
+- [x] 1. Run npm init -y, create src/core, src/ui, test, and add a test script using node --test
 - [ ] 2. Implement seeded RNG and maze generation in src/core/maze.ts
 - [ ] 3. Implement tide model and cell reveal rules in src/core/tide.ts
 - [ ] 4. Implement player movement, collision, flood check, and win detection in src/core/game.ts
