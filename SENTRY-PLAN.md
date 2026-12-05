@@ -37,3 +37,7 @@ Keep src/core pure and dependency-free (generateMaze, tideAt, step, isWalkable);
 - [x] 9. Add level progression, score, best-time persistence, and reduced-motion handling
 - [x] 10. Run npm test and a local browser smoke check with a static server
 - [x] 11. Write README with how to run locally, how to test, and how to wrap src/core as a plugin
+- [ ] 12. Add input validation in core createGame and CLI demo (cols/rows > 0, finite seconds) with clear errors
+- [ ] 13. Fix demo crash on degenerate input and handle NaN/negative seconds with a clear message
+- [ ] 14. Verify UI resize() canvas height vs CSS aspect and fix the conflict
+- [ ] 15. Make restart() score accounting idempotent (guard winRecorded/lastWinScore ordering)
