@@ -2,6 +2,7 @@
 // Pure and dependency-free; UI imports this.
 
 import { generateMaze, neighbors, type Maze } from './maze.ts';
+import { assertPositiveInt, assertFiniteNumber } from './validate.ts';
 import { tideAt, isRevealed, elevationGrid, type TideConfig } from './tide.ts';
 
 export type Direction = 'n' | 'e' | 's' | 'w';
@@ -29,6 +30,15 @@ export interface GameState {
 }
 
 export function createGame(cfg: GameConfig): GameState {
+  assertPositiveInt(cfg.cols, 'cols');
+  assertPositiveInt(cfg.rows, 'rows');
+  if (cfg.tide == null || typeof cfg.tide !== 'object') {
+    throw new TypeError('tide config is required');
+  }
+  assertFiniteNumber(cfg.tide.base, 'tide.base');
+  assertFiniteNumber(cfg.tide.amplitude, 'tide.amplitude');
+  assertFiniteNumber(cfg.tide.speed, 'tide.speed');
+  if (cfg.tide.phase !== undefined) assertFiniteNumber(cfg.tide.phase, 'tide.phase');
   const maze = generateMaze(cfg.cols, cfg.rows, cfg.seed);
   return {
     maze,

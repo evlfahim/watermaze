@@ -3,13 +3,28 @@
 import { createGame, tick, tideAtState, isWalkable, isPlayerFlooded, type GameState } from '../src/core/game.ts';
 import { revealedCount } from '../src/core/tide.ts';
 
+function fail(msg: string): never {
+  console.error(`Error: ${msg}`);
+  console.error('Usage: node scripts/demo.ts [seed] [cols] [rows] [seconds]');
+  process.exit(2);
+}
+
 const seed = process.argv[2] ?? 'watermaze';
 const cols = Number(process.argv[3] ?? 12);
 const rows = Number(process.argv[4] ?? 8);
 const seconds = Number(process.argv[5] ?? 0);
 
+if (!Number.isInteger(cols) || cols <= 0) fail(`cols must be a positive integer, got "${process.argv[3] ?? '12'}"`);
+if (!Number.isInteger(rows) || rows <= 0) fail(`rows must be a positive integer, got "${process.argv[4] ?? '8'}"`);
+if (!Number.isFinite(seconds) || seconds < 0) fail(`seconds must be a finite number >= 0, got "${process.argv[5] ?? '0'}"`);
+
 const tide = { base: 0.5, amplitude: 0.45, speed: 0.6 };
-let state: GameState = createGame({ cols, rows, seed, tide });
+let state: GameState;
+try {
+  state = createGame({ cols, rows, seed, tide });
+} catch (err) {
+  fail(err instanceof Error ? err.message : String(err));
+}
 // Advance time in small steps so flood/win logic runs.
 const steps = Math.ceil(seconds / 0.1);
 for (let i = 0; i < steps; i++) state = tick(state, 0.1);
