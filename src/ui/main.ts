@@ -44,8 +44,13 @@ function startLevel(lvl: number): GameState {
 function resize() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.round(rect.width * dpr));
-  canvas.height = Math.max(1, Math.round(rect.width * (state.rows / state.cols) * dpr));
+  const cssW = Math.max(1, rect.width);
+  const cssH = cssW * (state.rows / state.cols);
+  // Backing store sized for DPR; CSS aspect-ratio keeps display size in sync.
+  canvas.width = Math.max(1, Math.round(cssW * dpr));
+  canvas.height = Math.max(1, Math.round(cssH * dpr));
+  canvas.style.aspectRatio = `${state.cols} / ${state.rows}`;
+  canvas.style.height = 'auto';
 }
 
 function draw() {

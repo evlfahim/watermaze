@@ -6,7 +6,7 @@ header { text-align: center; }
 h1 { margin: 0; font-size: 1.8rem; letter-spacing: 0.05em; }
 .tagline { margin: 0.25rem 0 0; opacity: 0.7; font-size: 0.85rem; }
 #hud { display: flex; justify-content: space-between; gap: 0.5rem; font-variant-numeric: tabular-nums; background: #12283c; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.9rem; }
-#board { width: 100%; height: auto; background: #08141f; border-radius: 10px; border: 1px solid #1e3a52; touch-action: none; }
+#board { width: 100%; height: auto; aspect-ratio: 4 / 3; background: #08141f; border-radius: 10px; border: 1px solid #1e3a52; touch-action: none; }
 #touch-controls { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 64px); gap: 6px; justify-content: center; }
 #touch-controls button { font-size: 1.4rem; border: 1px solid #2a4a66; background: #16324a; color: #e8f1f8; border-radius: 10px; cursor: pointer; }
 #touch-controls button:active { background: #1f4560; }
